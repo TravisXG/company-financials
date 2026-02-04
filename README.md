@@ -1,4 +1,4 @@
-# Company Financials Automation v1.0
+# Company Financials Automation v1.1
 
 This repository contains a Python workflow that automates collecting financial metrics from stockanalysis.com, compares them against local 10‑K filings, and outputs a per‑ticker Excel file with clean, analysis‑ready formatting.
 
@@ -56,6 +56,12 @@ python3 /Users/xingm/X_Github_Repos/Company_Financials/build_financials.py \
   --limit 3
 ```
 
+
+## Incremental Updates (v1.1)
+- If an Excel file already exists for a ticker, the script **merges new years** from stockanalysis without overwriting existing years.
+- Existing years are preserved even if you run with a higher `--start-year`.
+- YoY metrics are recomputed only when missing.
+
 ## Notes / Assumptions
 - **Period Ending** is kept as a plain string (e.g., `Jun 30, 2021`).
 - **Percent metrics** are stored as decimal values and formatted as `%` in Excel.
@@ -63,4 +69,4 @@ python3 /Users/xingm/X_Github_Repos/Company_Financials/build_financials.py \
 - **10‑K parsing is best‑effort**, designed for validation, not a full XBRL extract.
 
 ---
-**Version:** v1.0
+**Version:** v1.1

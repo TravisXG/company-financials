@@ -8,7 +8,7 @@ from typing import Dict, List, Optional, Tuple
 
 import requests
 from bs4 import BeautifulSoup
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 
 USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0 Safari/537.36"
 
@@ -409,6 +409,64 @@ def to_millions(val: Optional[float], units: Optional[str]) -> Optional[float]:
     return val
 
 
+def read_existing_stockanalysis(out_path: Path) -> Tuple[Dict[int, Dict[str, Optional[float]]], List[int]]:
+    if not out_path.exists():
+        return {}, []
+    wb = load_workbook(out_path, data_only=True)
+    if 'StockAnalysis' not in wb.sheetnames:
+        return {}, []
+    ws = wb['StockAnalysis']
+    header = [c.value for c in next(ws.iter_rows(min_row=1, max_row=1))]
+    years = []
+    for v in header[1:]:
+        try:
+            years.append(int(v))
+        except Exception:
+            continue
+    data: Dict[int, Dict[str, Optional[float]]] = {}
+    for row in ws.iter_rows(min_row=2):
+        metric = row[0].value
+        if not metric:
+            continue
+        for idx, year in enumerate(years, start=1):
+            val = row[idx].value
+            if val is None:
+                continue
+            data.setdefault(year, {})[str(metric)] = val
+    return data, years
+
+
+def merge_stock_data(new_data: Dict[int, Dict[str, Optional[float]]], existing: Dict[int, Dict[str, Optional[float]]]) -> Dict[int, Dict[str, Optional[float]]]:
+    merged: Dict[int, Dict[str, Optional[float]]] = {}
+    for year, vals in new_data.items():
+        merged.setdefault(year, {}).update(vals)
+    # existing values win (do not overwrite)
+    for year, vals in existing.items():
+        for metric, val in vals.items():
+            if val is None:
+                continue
+            merged.setdefault(year, {})[metric] = val
+    return merged
+
+
+def recompute_growths(data: Dict[int, Dict[str, Optional[float]]]) -> None:
+    years_sorted = sorted(data.keys())
+    for i in range(1, len(years_sorted)):
+        year = years_sorted[i]
+        prev_year = years_sorted[i - 1]
+        curr = data.get(year, {}).get('Revenue Growth (YoY)')
+        prev = data.get(prev_year, {}).get('Revenue Growth (YoY)')
+        if data.get(year, {}).get('ΔRevenue Growth (pp)') is None:
+            if curr is None or prev is None:
+                delta = None
+            else:
+                delta = curr - prev
+            data.setdefault(year, {})['ΔRevenue Growth (pp)'] = delta
+    compute_yoy(data, 'Gross Profit', 'Gross Profit (YoY)')
+    compute_yoy(data, 'EPS (Diluted) GAAP', 'EPS Growth')
+    compute_yoy(data, 'Shares Outstanding (Diluted)', 'Shares Change (YoY)')
+
+
 def write_excel(out_path: Path, years: List[int], stock: Dict[int, Dict[str, Optional[float]]], tenk: Dict[int, Dict[str, Optional[float]]], tenk_sources: Dict[int, str]):
     wb = Workbook()
 
@@ -521,12 +579,19 @@ def main() -> int:
 
         tenk_data, tenk_sources = extract_tenk_metrics(ticker, Path(args.sec_root), args.start_year)
 
-        years = sorted({y for y in stock_data.keys() if y >= args.start_year})
+        out_path = out_dir / f"{ticker}.xlsx"
+        existing_data, _ = read_existing_stockanalysis(out_path)
+        stock_data = merge_stock_data(stock_data, existing_data)
+        recompute_growths(stock_data)
+
+        if existing_data:
+            years = sorted(stock_data.keys())
+        else:
+            years = sorted({y for y in stock_data.keys() if y >= args.start_year})
         if not years:
-            print("  No years >= start-year found")
+            print("  No years found")
             continue
 
-        out_path = out_dir / f"{ticker}.xlsx"
         write_excel(out_path, years, stock_data, tenk_data, tenk_sources)
         print(f"  wrote {out_path}")
 
