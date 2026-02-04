@@ -61,6 +61,7 @@ STOCKANALYSIS_LABEL_MAP = {
     "profit margin": "Profit Margin",
     "free cash flow margin": "Free Cash Flow Margin",
     "shares outstanding diluted": "Shares Outstanding (Diluted)",
+    "diluted shares outstanding": "Shares Outstanding (Diluted)",
     "shares change yoy": "Shares Change (YoY)",
 }
 
