@@ -39,19 +39,19 @@ Each ticker produces one `.xlsx` file in your output folder (e.g., `AAPL.xlsx`).
 ## How to Run
 ### 1) Standard run (from FY2019)
 ```bash
-python3 /Users/xingm/X_Github_Repos/Company_Financials/build_financials.py \
-  --tickers-csv /Users/xingm/X_Github_Repos/SEC_Filings_Downloader/Mega-Cap.csv \
-  --sec-root /Users/xingm/X_Github_Repos/SEC_Filings_Downloader \
-  --out-dir /Users/xingm/X_Github_Repos/Company_Financials \
+python3 /Users/x/X_Github_Repos/Company_Financials/build_financials.py \
+  --tickers-csv /Users/x/X_Github_Repos/SEC_Filings_Downloader/Mega-Cap.csv \
+  --sec-root /Users/x/X_Github_Repos/SEC_Filings_Downloader \
+  --out-dir /Users/x/X_Github_Repos/Company_Financials \
   --start-year 2019
 ```
 
 ### 2) Quick test (first 3 tickers only)
 ```bash
-python3 /Users/xingm/X_Github_Repos/Company_Financials/build_financials.py \
-  --tickers-csv /Users/xingm/X_Github_Repos/SEC_Filings_Downloader/Mega-Cap.csv \
-  --sec-root /Users/xingm/X_Github_Repos/SEC_Filings_Downloader \
-  --out-dir /Users/xingm/X_Github_Repos/Company_Financials \
+python3 /Users/x/X_Github_Repos/Company_Financials/build_financials.py \
+  --tickers-csv /Users/x/X_Github_Repos/SEC_Filings_Downloader/Mega-Cap.csv \
+  --sec-root /Users/x/X_Github_Repos/SEC_Filings_Downloader \
+  --out-dir /Users/x/X_Github_Repos/Company_Financials \
   --start-year 2019 \
   --limit 3
 ```
